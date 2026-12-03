@@ -22,6 +22,7 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://matchgenesnow.com"),
   title: "matchgenesnow.com - the weekly science newsroom",
   description:
     "Plain-language summaries of the latest genetics research, with the India angle global coverage usually misses. New roundup every Friday. One deeper read every week.",
