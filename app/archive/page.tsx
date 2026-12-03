@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import ArchiveFromUrl from "../../components/ArchiveFromUrl";
 import ArchiveView from "../../components/ArchiveView";
-import { getArchive, getHomepageData, type ArchiveEntry } from "../../sanity/fetch";
+import { getArchive, getHomepageData } from "../../sanity/fetch";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Archive · matchgenesnow.com",
@@ -10,30 +12,27 @@ export const metadata: Metadata = {
     "Every roundup and editor's pick we've published, dated and individually linkable. India-aware. Sourced. Free.",
 };
 
-export default async function ArchivePage(props: PageProps<"/archive">) {
-  const sp = await props.searchParams;
-  const sectionRaw = sp.section;
-  const activeSection = Array.isArray(sectionRaw) ? sectionRaw[0] : sectionRaw || null;
-
+// No searchParams here: reading them would render this page on every request.
+// ?section= is read and applied in the browser by ArchiveFromUrl instead.
+export default async function ArchivePage() {
   const [entries, homepageData] = await Promise.all([getArchive(), getHomepageData()]);
 
-  const filtered: ArchiveEntry[] = activeSection
-    ? entries.filter((e) => {
-        if (e.kind === "roundup") {
-          return e.category === activeSection;
-        }
-        // Editor's picks don't have a category; bucket them under "explainers"
-        // by convention so they still appear in that filter view.
-        return activeSection === "explainers" || activeSection === "archive";
-      })
-    : entries;
-
   return (
-    <ArchiveView
-      entries={filtered}
-      chips={homepageData.chips}
-      homepage={homepageData.homepage}
-      activeSection={activeSection}
-    />
+    <Suspense
+      fallback={
+        <ArchiveView
+          entries={entries}
+          chips={homepageData.chips}
+          homepage={homepageData.homepage}
+          activeSection={null}
+        />
+      }
+    >
+      <ArchiveFromUrl
+        entries={entries}
+        chips={homepageData.chips}
+        homepage={homepageData.homepage}
+      />
+    </Suspense>
   );
 }
