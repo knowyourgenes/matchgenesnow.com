@@ -2,7 +2,7 @@ import Homepage from "../components/homepage";
 import { getHomepageData } from "../sanity/fetch";
 import { formatLongDate } from "../lib/format";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 
 export default async function Page() {
   const data = await getHomepageData();
